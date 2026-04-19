@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrievanceAI 2.0 — Civic Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --bg:#040a14;
+  --bg2:#070f1f;
+  --bg3:#0a1628;
+  --surface:#0d1f38;
+  --surface2:#112544;
+  --border:#1a3a5c;
+  --border2:#1f4570;
+  --accent:#00d4ff;
+  --accent2:#0088ff;
+  --accent3:#7c3aed;
+  --gold:#f59e0b;
+  --green:#10b981;
+  --red:#ef4444;
+  --orange:#f97316;
+  --text:#e2f4ff;
+  --text2:#8ab4d4;
+  --text3:#4a7a9b;
+  --font:'Space Grotesk',sans-serif;
+  --font2:'Rajdhani',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --glow:0 0 20px rgba(0,212,255,0.3);
+  --glow2:0 0 40px rgba(0,212,255,0.2);
+  --r:12px;
+  --r2:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;min-height:100vh}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── CANVAS BG ── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* ── LAYOUT ── */
+.app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── HEADER ── */
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2rem;
+  background:linear-gradient(180deg,rgba(4,10,20,0.98),rgba(4,10,20,0.7));
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+  width:44px;height:44px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent3));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;box-shadow:var(--glow);
+  animation:pulse-logo 3s ease-in-out infinite;
+}
+@keyframes pulse-logo{0%,100%{box-shadow:0 0 20px rgba(0,136,255,0.4)}50%{box-shadow:0 0 40px rgba(0,136,255,0.7),0 0 60px rgba(124,58,237,0.3)}}
+.logo-text h1{font-family:var(--font2);font-size:1.5rem;font-weight:700;letter-spacing:2px;color:var(--accent);text-shadow:var(--glow)}
+.logo-text span{font-size:0.7rem;color:var(--text3);letter-spacing:3px;text-transform:uppercase}
+nav{display:flex;gap:4px}
+nav button{
+  background:transparent;border:none;color:var(--text2);
+  padding:8px 16px;border-radius:var(--r);cursor:pointer;
+  font-family:var(--font);font-size:0.85rem;font-weight:500;
+  transition:all 0.2s;position:relative;overflow:hidden;
+}
+nav button::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent2),var(--accent3));opacity:0;transition:opacity 0.2s;border-radius:var(--r)}
+nav button:hover::before,nav button.active::before{opacity:1}
+nav button span{position:relative;z-index:1}
+nav button.active{color:#fff;box-shadow:0 0 15px rgba(0,136,255,0.4)}
+.header-stats{display:flex;gap:16px}
+.hstat{text-align:center}
+.hstat-num{font-family:var(--font2);font-size:1.1rem;font-weight:700;color:var(--accent)}
+.hstat-label{font-size:0.65rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+
+/* ── PAGES ── */
+.page{display:none;padding:2rem;animation:fadein 0.4s ease}
+.page.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:4rem 2rem 3rem;position:relative}
+.hero h2{
+  font-family:var(--font2);font-size:3.5rem;font-weight:700;
+  letter-spacing:4px;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--accent),var(--accent2),var(--accent3));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;margin-bottom:1rem;
+}
+.hero p{color:var(--text2);font-size:1.1rem;max-width:600px;margin:0 auto 2rem;line-height:1.8}
+.hero-badges{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:2.5rem}
+.badge{
+  background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.25);
+  color:var(--accent);padding:6px 16px;border-radius:100px;
+  font-size:0.75rem;letter-spacing:2px;text-transform:uppercase;
+  animation:badge-glow 3s ease-in-out infinite;
+}
+.badge:nth-child(2){animation-delay:0.5s;border-color:rgba(124,58,237,0.4);color:#a78bfa;background:rgba(124,58,237,0.08)}
+.badge:nth-child(3){animation-delay:1s;border-color:rgba(16,185,129,0.4);color:var(--green);background:rgba(16,185,129,0.08)}
+@keyframes badge-glow{0%,100%{box-shadow:none}50%{box-shadow:0 0 15px currentColor,0 0 5px currentColor}}
+
+/* ── CARDS GRID ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:2rem}
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.5rem;cursor:pointer;
+  transition:all 0.3s;position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(0,212,255,0.03));
+  opacity:0;transition:opacity 0.3s;
+}
+.card:hover{border-color:var(--accent2);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,136,255,0.2)}
+.card:hover::before{opacity:1}
+.card-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent2),var(--accent3));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin-bottom:1rem;
+  box-shadow:0 4px 15px rgba(0,136,255,0.3);
+}
+.card h3{font-family:var(--font2);font-size:1.1rem;font-weight:600;letter-spacing:1px;margin-bottom:0.5rem;color:var(--text)}
+.card p{font-size:0.85rem;color:var(--text2);line-height:1.6}
+
+/* ── SECTION HEADER ── */
+.sec-header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
+.sec-header h2{font-family:var(--font2);font-size:1.5rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text)}
+.sec-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+
+/* ── FORM ── */
+.form-section{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);padding:2rem;margin-bottom:1.5rem;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-row.single{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:0.75rem;color:var(--text3);letter-spacing:2px;text-transform:uppercase;font-weight:500}
+.field input,.field select,.field textarea{
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);padding:10px 14px;border-radius:var(--r);
+  font-family:var(--font);font-size:0.9rem;
+  transition:border-color 0.2s,box-shadow 0.2s;outline:none;
+}
+.field textarea{min-height:100px;resize:vertical;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--accent2);box-shadow:0 0 0 3px rgba(0,136,255,0.15);
+}
+.field select option{background:var(--bg3)}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 24px;border-radius:var(--r);border:none;
+  font-family:var(--font);font-size:0.9rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent2),var(--accent3));
+  color:#fff;box-shadow:0 4px 15px rgba(0,136,255,0.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(0,136,255,0.4)}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+.btn-secondary:hover{color:var(--text);border-color:var(--accent2)}
+.btn-success{background:linear-gradient(135deg,var(--green),#059669);color:#fff;box-shadow:0 4px 15px rgba(16,185,129,0.3)}
+.btn-success:hover{transform:translateY(-2px)}
+.btn-danger{background:linear-gradient(135deg,var(--red),#dc2626);color:#fff}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:1.5rem}
+
+/* ── AI GENERATION AREA ── */
+.ai-preview{
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--r2);padding:2rem;margin-top:1.5rem;
+  position:relative;overflow:hidden;
+}
+.ai-preview::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent2),var(--accent3),var(--accent));
+  animation:scan 2s linear infinite;
+}
+@keyframes scan{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.ai-preview-header{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.ai-badge{
+  background:linear-gradient(135deg,var(--accent2),var(--accent3));
+  color:#fff;padding:4px 12px;border-radius:100px;font-size:0.7rem;
+  font-weight:600;letter-spacing:2px;text-transform:uppercase;
+}
+.letter-preview{
+  background:#fff;color:#1a1a1a;border-radius:var(--r);padding:2rem;
+  font-family:'Times New Roman',serif;font-size:0.9rem;line-height:1.8;
+  white-space:pre-wrap;position:relative;
+}
+.letter-preview .lp-header{text-align:right;margin-bottom:1.5rem;font-size:0.85rem;color:#444}
+.letter-preview .lp-sender{margin-bottom:1.5rem;font-size:0.85rem}
+.letter-preview .lp-receiver{margin-bottom:1.5rem;font-size:0.85rem}
+.letter-preview .lp-subject{font-weight:bold;text-decoration:underline;margin-bottom:1rem;font-size:0.95rem}
+.letter-preview .lp-body{margin-bottom:1.5rem;color:#222}
+.letter-preview .lp-sign{margin-top:1.5rem}
+.dept-card{
+  background:rgba(0,136,255,0.05);border:1px solid rgba(0,136,255,0.2);
+  border-radius:var(--r);padding:1rem;margin-bottom:1rem;
+}
+.dept-card h4{color:var(--accent);font-family:var(--font2);font-size:1rem;font-weight:600;margin-bottom:0.5rem}
+.dept-card .info-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:0.82rem;color:var(--text2)}
+.dept-card .info-label{color:var(--text3);min-width:80px;font-size:0.75rem;letter-spacing:1px;text-transform:uppercase}
+
+/* ── COMPLAINTS TABLE ── */
+.complaints-table{width:100%;border-collapse:collapse;margin-top:1rem}
+.complaints-table th{
+  background:var(--surface2);color:var(--text3);
+  font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;
+  padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);
+}
+.complaints-table td{padding:12px 14px;border-bottom:1px solid rgba(26,58,92,0.4);font-size:0.85rem;vertical-align:middle}
+.complaints-table tr:hover td{background:rgba(0,136,255,0.04)}
+.status-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:100px;font-size:0.75rem;font-weight:600;
+}
+.status-submitted{background:rgba(245,158,11,0.15);color:var(--gold)}
+.status-progress{background:rgba(0,136,255,0.15);color:var(--accent2)}
+.status-resolved{background:rgba(16,185,129,0.15);color:var(--green)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── 3D CITY VIEW ── */
+#city-canvas{width:100%;height:500px;border-radius:var(--r2);border:1px solid var(--border);overflow:hidden}
+.city-controls{display:flex;gap:12px;margin-bottom:1rem;flex-wrap:wrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:1rem}
+.legend-item{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text2)}
+.legend-dot{width:12px;height:12px;border-radius:3px}
+
+/* ── TRACKING ── */
+.tracking-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.5rem;margin-bottom:1rem;
+  cursor:pointer;transition:all 0.2s;
+}
+.tracking-card:hover{border-color:var(--accent2);box-shadow:0 4px 20px rgba(0,136,255,0.15)}
+.tracking-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:1rem}
+.tracking-id{font-family:var(--mono);font-size:0.75rem;color:var(--accent);background:rgba(0,212,255,0.08);padding:4px 10px;border-radius:6px}
+.tracking-title{font-weight:600;font-size:0.95rem;margin-top:6px;color:var(--text)}
+.tracking-meta{font-size:0.8rem;color:var(--text3);margin-top:2px}
+.progress-timeline{display:flex;align-items:center;gap:0;margin:1rem 0}
+.tl-step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative}
+.tl-step::after{content:'';position:absolute;top:15px;left:50%;width:100%;height:2px;background:var(--border)}
+.tl-step:last-child::after{display:none}
+.tl-dot{
+  width:30px;height:30px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:0.8rem;
+  position:relative;z-index:1;border:2px solid var(--border);background:var(--bg);
+  transition:all 0.3s;
+}
+.tl-dot.done{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 12px rgba(16,185,129,0.4)}
+.tl-dot.active{background:var(--accent2);border-color:var(--accent);color:#fff;box-shadow:0 0 12px rgba(0,136,255,0.5);animation:pulse-dot2 1.5s infinite}
+@keyframes pulse-dot2{0%,100%{box-shadow:0 0 12px rgba(0,136,255,0.5)}50%{box-shadow:0 0 20px rgba(0,136,255,0.8),0 0 30px rgba(0,136,255,0.3)}}
+.tl-label{font-size:0.65rem;color:var(--text3);text-align:center;letter-spacing:0.5px;margin-top:4px;white-space:nowrap}
+.tl-step::after{z-index:0}
+
+/* ── AI CHAT ── */
+.chat-container{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;
+}
+.chat-msgs{height:380px;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:75%;padding:12px 16px;border-radius:16px;font-size:0.88rem;line-height:1.6;animation:msg-in 0.3s ease}
+@keyframes msg-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg-ai{background:var(--surface2);color:var(--text);border-bottom-left-radius:4px}
+.msg-user{background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg-ai-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ai-avatar{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:12px}
+.ai-name{font-size:0.7rem;color:var(--text3);letter-spacing:1px;text-transform:uppercase;font-weight:600}
+.chat-input-row{display:flex;gap:12px;padding:1rem 1.5rem;border-top:1px solid var(--border);background:var(--bg3)}
+.chat-input-row input{
+  flex:1;background:var(--surface);border:1px solid var(--border);
+  color:var(--text);padding:10px 14px;border-radius:var(--r);
+  font-family:var(--font);font-size:0.88rem;outline:none;
+}
+.chat-input-row input:focus{border-color:var(--accent2)}
+
+/* ── STATS DASHBOARD ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:2rem}
+@media(max-width:768px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);padding:1.5rem;text-align:center;
+  position:relative;overflow:hidden;
+}
+.stat-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(0,212,255,0.02))}
+.stat-num{font-family:var(--font2);font-size:2.2rem;font-weight:700;line-height:1;margin-bottom:0.25rem}
+.stat-label{font-size:0.7rem;color:var(--text3);letter-spacing:2px;text-transform:uppercase}
+.stat-change{font-size:0.75rem;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px}
+.stat-up{color:var(--green)}
+.stat-down{color:var(--red)}
+
+/* ── LOADING ── */
+.loading-overlay{
+  position:fixed;inset:0;background:rgba(4,10,20,0.95);
+  z-index:999;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:20px;
+  transition:opacity 0.5s;
+}
+.loading-overlay.hidden{opacity:0;pointer-events:none}
+.loading-ring{
+  width:60px;height:60px;border-radius:50%;
+  border:2px solid var(--border);border-top-color:var(--accent);
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:var(--font2);font-size:1rem;color:var(--accent);letter-spacing:3px;text-transform:uppercase}
+.loading-sub{font-size:0.75rem;color:var(--text3);letter-spacing:2px}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(4,10,20,0.85);
+  z-index:500;display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(4px);padding:1rem;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--r2);padding:2rem;max-width:800px;width:100%;
+  max-height:90vh;overflow-y:auto;position:relative;
+  animation:modal-in 0.3s ease;
+}
+@keyframes modal-in{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-close{position:absolute;top:1rem;right:1rem;background:var(--surface2);border:1px solid var(--border);color:var(--text2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.modal-close:hover{color:var(--text);border-color:var(--accent2)}
+
+/* ── MISC ── */
+.tag{display:inline-block;background:rgba(0,136,255,0.1);color:var(--accent2);border:1px solid rgba(0,136,255,0.2);padding:3px 10px;border-radius:100px;font-size:0.72rem;font-weight:500}
+.divider{height:1px;background:var(--border);margin:1.5rem 0}
+.flex-center{display:flex;align-items:center;justify-content:center}
+.gap-12{gap:12px}
+.text-accent{color:var(--accent)}
+.text-muted{color:var(--text3)}
+.notice{
+  background:rgba(0,136,255,0.05);border:1px solid rgba(0,136,255,0.2);
+  border-radius:var(--r);padding:1rem 1.25rem;font-size:0.85rem;
+  color:var(--text2);display:flex;align-items:flex-start;gap:10px;margin-bottom:1rem;
+}
+.notice-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.search-bar{
+  display:flex;align-items:center;gap:12px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r);
+  padding:10px 16px;margin-bottom:1.5rem;
+}
+.search-bar input{
+  flex:1;background:transparent;border:none;color:var(--text);
+  font-family:var(--font);font-size:0.9rem;outline:none;
+}
+.action-btns-row{display:flex;gap:8px;justify-content:flex-end}
+
+/* ── VOICE UI ── */
+.voice-ring{
+  width:80px;height:80px;border-radius:50%;
+  border:3px solid var(--accent2);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 1rem;cursor:pointer;transition:all 0.2s;
+  position:relative;
+}
+.voice-ring::before,.voice-ring::after{
+  content:'';position:absolute;border-radius:50%;border:2px solid var(--accent2);
+  animation:ripple 2s ease-out infinite;opacity:0;
+}
+.voice-ring::before{width:100%;height:100%;animation-delay:0s}
+.voice-ring::after{width:100%;height:100%;animation-delay:0.5s}
+.voice-ring.recording{border-color:var(--red);background:rgba(239,68,68,0.1)}
+.voice-ring.recording::before,.voice-ring.recording::after{border-color:var(--red)}
+@keyframes ripple{0%{width:100%;height:100%;opacity:0.7}100%{width:150%;height:150%;margin:-25%;opacity:0}}
+.voice-waveform{display:flex;align-items:center;justify-content:center;gap:3px;height:40px;margin:0.5rem 0}
+.wave-bar{width:4px;background:var(--accent2);border-radius:2px;animation:wave 1.2s ease-in-out infinite}
+.wave-bar:nth-child(2){animation-delay:0.1s;height:60%}
+.wave-bar:nth-child(3){animation-delay:0.2s;height:100%}
+.wave-bar:nth-child(4){animation-delay:0.3s;height:75%}
+.wave-bar:nth-child(5){animation-delay:0.4s;height:50%}
+.wave-bar:nth-child(6){animation-delay:0.3s;height:80%}
+.wave-bar:nth-child(7){animation-delay:0.2s;height:60%}
+.wave-bar:nth-child(8){animation-delay:0.1s;height:40%}
+@keyframes wave{0%,100%{height:20%}50%{height:100%}}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:4px;background:var(--bg3);border-radius:var(--r);padding:4px;margin-bottom:1.5rem}
+.tab{
+  flex:1;padding:8px 16px;border:none;background:transparent;
+  color:var(--text3);font-family:var(--font);font-size:0.85rem;
+  font-weight:500;cursor:pointer;border-radius:8px;transition:all 0.2s;text-align:center;
+}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  header{padding:1rem}.logo-text h1{font-size:1.1rem}nav{display:none}
+  .hero h2{font-size:2rem}.form-row{grid-template-columns:1fr}
+  .page{padding:1rem}.stats-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ── DOWNLOAD AREA ── */
+.download-zone{
+  background:linear-gradient(135deg,rgba(0,136,255,0.05),rgba(124,58,237,0.05));
+  border:1px dashed rgba(0,136,255,0.3);border-radius:var(--r2);
+  padding:2rem;text-align:center;margin-top:1.5rem;
+}
+.download-zone h3{font-family:var(--font2);font-size:1.1rem;font-weight:600;color:var(--text);margin-bottom:0.5rem;letter-spacing:1px}
+.download-zone p{font-size:0.82rem;color:var(--text3);margin-bottom:1.5rem}
+
+/* ── PARTICLE ANIMATION ── */
+.particles{position:fixed;inset:0;pointer-events:none;z-index:0}
+.particle{position:absolute;width:2px;height:2px;background:var(--accent2);border-radius:50%;animation:float-particle linear infinite;opacity:0}
+@keyframes float-particle{0%{transform:translateY(100vh) translateX(0);opacity:0}10%{opacity:0.6}90%{opacity:0.1}100%{transform:translateY(-10px) translateX(var(--dx,0));opacity:0}}
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="loading-ring"></div>
+  <div class="loading-text">GrievanceAI 2.0</div>
+  <div class="loading-sub">Initializing Civic Intelligence Platform...</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+<div class="particles" id="particles"></div>
+
+<div class="app">
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏛️</div>
+    <div class="logo-text">
+      <h1>GrievanceAI</h1>
+      <span>Civic Intelligence v2.0</span>
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('home')"><span>🏠 Home</span></button>
+    <button onclick="showPage('report')"><span>📝 Report</span></button>
+    <button onclick="showPage('track')"><span>📊 Track</span></button>
+    <button onclick="showPage('city3d')"><span>🌆 3D City</span></button>
+    <button onclick="showPage('assistant')"><span>🤖 AI Chat</span></button>
+    <button onclick="showPage('download')"><span>⬇️ Download</span></button>
+  </nav>
+  <div class="header-stats">
+    <div class="hstat"><div class="hstat-num" id="h-total">1,247</div><div class="hstat-label">Total</div></div>
+    <div class="hstat"><div class="hstat-num" style="color:var(--green)" id="h-resolved">891</div><div class="hstat-label">Resolved</div></div>
+    <div class="hstat"><div class="hstat-num" style="color:var(--gold)" id="h-pending">356</div><div class="hstat-label">Pending</div></div>
+  </div>
+</header>
+
+<!-- ══════════════ HOME PAGE ══════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <h2>Civic Intelligence Platform</h2>
+    <p>Empowering every citizen — from school children to seniors — to raise their voice and get real government action. Report issues in your language, track resolution, and see your city improve.</p>
+    <div class="hero-badges">
+      <span class="badge">🧠 AI Powered</span>
+      <span class="badge">🌏 Tamil + English</span>
+      <span class="badge">📡 Real-time Tracking</span>
+      <span class="badge">📋 Auto Letter Generation</span>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent)">1,247</div><div class="stat-label">Complaints Filed</div><div class="stat-change stat-up">↑ 12% this month</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">891</div><div class="stat-label">Resolved</div><div class="stat-change stat-up">↑ 71.4% rate</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">4.2</div><div class="stat-label">Avg Days to Resolve</div><div class="stat-change stat-up">↓ 1.3 days faster</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent3)">18</div><div class="stat-label">Depts Connected</div><div class="stat-change stat-up">↑ 3 new this month</div></div>
+  </div>
+  <div class="sec-header"><h2>How It Works</h2><div class="sec-line"></div></div>
+  <div class="cards-grid">
+    <div class="card" onclick="showPage('report')">
+      <div class="card-icon">🎙️</div>
+      <h3>Voice or Text Report</h3>
+      <p>Speak or type your issue in Tamil or English. Our AI understands and classifies it automatically — no technical knowledge needed.</p>
+    </div>
+    <div class="card" onclick="showPage('report')">
+      <div class="card-icon">📜</div>
+      <h3>AI Drafts the Letter</h3>
+      <p>A professional government-format complaint letter is created instantly with the correct officer name, department, and mailing address.</p>
+    </div>
+    <div class="card" onclick="showPage('track')">
+      <div class="card-icon">🗺️</div>
+      <h3>Smart Routing</h3>
+      <p>Complaint goes directly to the right authority — Municipality, Water Board, Electricity, TANGEDCO — no wrong department, no confusion.</p>
+    </div>
+    <div class="card" onclick="showPage('track')">
+      <div class="card-icon">📊</div>
+      <h3>Live Progress Tracking</h3>
+      <p>Watch your complaint move from Submitted → Assigned → In Progress → Resolved in real time. Full transparency, always.</p>
+    </div>
+    <div class="card" onclick="showPage('city3d')">
+      <div class="card-icon">🏙️</div>
+      <h3>3D City Map</h3>
+      <p>See all complaints visualised on a 3D city map. Red zones need urgent attention, green zones are resolved. Government can prioritise easily.</p>
+    </div>
+    <div class="card" onclick="showPage('assistant')">
+      <div class="card-icon">🤖</div>
+      <h3>AI Assistant</h3>
+      <p>Ask anything — "Who handles water supply in Rasipuram?", "What is my complaint status?" — and get instant answers in your language.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ REPORT PAGE ══════════════ -->
+<div class="page" id="page-report">
+  <div class="sec-header"><h2>File a Complaint</h2><div class="sec-line"></div></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('voice-tab','input-tabs',this)">🎙️ Voice Input</button>
+    <button class="tab" onclick="switchTab('text-tab','input-tabs',this)">✍️ Text Input</button>
+    <button class="tab" onclick="switchTab('image-tab','input-tabs',this)">📷 Image Upload</button>
+  </div>
+
+  <!-- Voice Tab -->
+  <div class="tab-content active" id="voice-tab">
+    <div class="form-section" style="text-align:center;padding:3rem">
+      <div class="voice-ring" id="voice-btn" onclick="toggleVoice()">
+        <span style="font-size:2rem" id="voice-icon">🎙️</span>
+      </div>
+      <div class="voice-waveform" id="waveform" style="display:none">
+        <div class="wave-bar" style="height:40%"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+      <p id="voice-status" style="color:var(--text3);font-size:0.85rem;margin-top:0.5rem">Click to start voice recording — speak in Tamil or English</p>
+      <p id="voice-transcript" style="color:var(--text2);font-size:0.9rem;margin-top:1rem;max-width:400px;margin-left:auto;margin-right:auto;line-height:1.6"></p>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="setDemoVoice('road')">Demo: Road Issue</button>
+        <button class="btn btn-secondary" onclick="setDemoVoice('water')">Demo: Water Problem</button>
+        <button class="btn btn-secondary" onclick="setDemoVoice('electric')">Demo: Power Cut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Text Tab -->
+  <div class="tab-content" id="text-tab">
+    <div class="form-section">
+      <div class="form-row">
+        <div class="field">
+          <label>Your Full Name</label>
+          <input type="text" id="citizen-name" placeholder="e.g. Ramesh Kumar" value="Ramesh Kumar">
+        </div>
+        <div class="field">
+          <label>Mobile Number</label>
+          <input type="text" id="citizen-phone" placeholder="+91 XXXXX XXXXX" value="+91 98765 43210">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Your Address</label>
+          <input type="text" id="citizen-addr" placeholder="Door No, Street, Area" value="12/4, Gandhi Nagar, Rasipuram, Namakkal - 637401">
+        </div>
+        <div class="field">
+          <label>District / Town</label>
+          <select id="citizen-district">
+            <option value="Rasipuram, Namakkal">Rasipuram, Namakkal</option>
+            <option value="Salem">Salem</option>
+            <option value="Erode">Erode</option>
+            <option value="Coimbatore">Coimbatore</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Madurai">Madurai</option>
+            <option value="Trichy">Trichy</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Issue Category</label>
+          <select id="issue-type" onchange="updateDeptInfo()">
+            <option value="">— Select Category —</option>
+            <option value="road">🛣️ Road / Pothole / Street</option>
+            <option value="water">💧 Water Supply / Sewage</option>
+            <option value="electricity">⚡ Electricity / TANGEDCO</option>
+            <option value="garbage">🗑️ Garbage / Sanitation</option>
+            <option value="drainage">🌊 Drainage / Flooding</option>
+            <option value="streetlight">💡 Street Light</option>
+            <option value="encroachment">🏗️ Encroachment / Land</option>
+            <option value="birth_cert">📜 Birth / Death Certificate</option>
+            <option value="property_tax">💰 Property Tax</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Urgency Level</label>
+          <select id="urgency">
+            <option value="high">🔴 High — Urgent</option>
+            <option value="medium" selected>🟡 Medium — Normal</option>
+            <option value="low">🟢 Low — Routine</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row single">
+        <div class="field">
+          <label>Describe the Problem (in your own words)</label>
+          <textarea id="issue-desc" placeholder="Explain what the problem is, where exactly it is, since when, and how it affects you and your neighbours...">The road near Gandhi Nagar Cross, Rasipuram has large potholes for the past 3 months. During rainy season, water collects and vehicles are damaged. Two-wheelers have fallen. At least 5 families are affected and children cannot go to school safely.</textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Exact Location / Landmark</label>
+          <input type="text" id="issue-location" placeholder="Near temple, school, etc." value="Near Rasipuram Bus Stand, Gandhi Nagar Cross Road">
+        </div>
+        <div class="field">
+          <label>Since When (Problem Started)</label>
+          <input type="date" id="issue-since" value="2025-01-10">
+        </div>
+      </div>
+    </div>
+
+    <div id="dept-info-box" style="display:none"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="generateLetter()">🤖 Generate AI Letter & Preview</button>
+      <button class="btn btn-secondary" onclick="resetForm()">↺ Reset Form</button>
+    </div>
+  </div>
+
+  <!-- Image Tab -->
+  <div class="tab-content" id="image-tab">
+    <div class="form-section" style="text-align:center;padding:3rem">
+      <div style="width:80px;height:80px;border-radius:var(--r2);background:linear-gradient(135deg,var(--accent2),var(--accent3));display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1.5rem">📷</div>
+      <h3 style="font-family:var(--font2);font-size:1.1rem;margin-bottom:0.5rem;letter-spacing:1px">Upload Problem Photo</h3>
+      <p style="color:var(--text3);font-size:0.85rem;margin-bottom:1.5rem">Our AI detects potholes, garbage, broken lights automatically from your photo</p>
+      <input type="file" id="img-upload" accept="image/*" style="display:none" onchange="analyzeImage(this)">
+      <button class="btn btn-primary" onclick="document.getElementById('img-upload').click()">📁 Choose Photo</button>
+      <div id="img-result" style="margin-top:1.5rem"></div>
+    </div>
+  </div>
+
+  <!-- AI Letter Preview -->
+  <div class="ai-preview" id="letter-preview-area" style="display:none">
+    <div class="ai-preview-header">
+      <div class="ai-badge">🤖 AI Generated</div>
+      <strong style="font-family:var(--font2);letter-spacing:1px;font-size:1rem">OFFICIAL COMPLAINT LETTER — PREVIEW</strong>
+      <span style="margin-left:auto;font-size:0.8rem;color:var(--text3)">Review before submitting</span>
+    </div>
+
+    <div class="notice">
+      <span class="notice-icon">✅</span>
+      <span>This letter has been auto-generated by GrievanceAI. The department, officer name, address, and email are filled automatically. <strong>Please review and then Submit.</strong></span>
+    </div>
+
+    <div id="dept-details-card"></div>
+
+    <div class="letter-preview" id="generated-letter"></div>
+
+    <div class="btn-row" style="margin-top:1.5rem">
+      <button class="btn btn-success" onclick="submitComplaint()">✅ Submit Complaint</button>
+      <button class="btn btn-primary" onclick="downloadLetter()">⬇️ Download Letter (PDF)</button>
+      <button class="btn btn-secondary" onclick="copyLetter()">📋 Copy Letter</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('letter-preview-area').style.display='none'">✕ Close Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ TRACK PAGE ══════════════ -->
+<div class="page" id="page-track">
+  <div class="sec-header"><h2>Track Complaints</h2><div class="sec-line"></div></div>
+  <div class="search-bar">
+    <span style="color:var(--text3)">🔍</span>
+    <input type="text" placeholder="Search by complaint ID, type, or area..." id="search-input" oninput="filterComplaints()">
+    <select id="filter-status" onchange="filterComplaints()" style="background:transparent;border:none;color:var(--text2);font-family:var(--font);font-size:0.85rem;outline:none;cursor:pointer">
+      <option value="">All Status</option>
+      <option value="submitted">Submitted</option>
+      <option value="progress">In Progress</option>
+      <option value="resolved">Resolved</option>
+    </select>
+  </div>
+  <div id="complaints-list"></div>
+</div>
+
+<!-- ══════════════ 3D CITY PAGE ══════════════ -->
+<div class="page" id="page-city3d">
+  <div class="sec-header"><h2>3D Smart City Map</h2><div class="sec-line"></div></div>
+  <div class="notice">
+    <span class="notice-icon">💡</span>
+    <span>Interact with the 3D city: <strong>drag</strong> to rotate, <strong>scroll</strong> to zoom. Complaint markers show live issue density across the city.</span>
+  </div>
+  <div class="city-controls">
+    <button class="btn btn-secondary" onclick="city3d.resetView()">↺ Reset View</button>
+    <button class="btn btn-secondary" onclick="city3d.toggleRotate()">⟳ Auto Rotate</button>
+    <button class="btn btn-secondary" onclick="city3d.filterType('all')">All Issues</button>
+    <button class="btn btn-secondary" onclick="city3d.filterType('road')">🛣️ Roads</button>
+    <button class="btn btn-secondary" onclick="city3d.filterType('water')">💧 Water</button>
+    <button class="btn btn-secondary" onclick="city3d.filterType('electricity')">⚡ Power</button>
+  </div>
+  <canvas id="city-canvas"></canvas>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div> Unresolved / Urgent</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div> In Progress</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#10b981"></div> Resolved</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0088ff"></div> Water Issues</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div> Power Issues</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6"></div> Garbage / Sanitation</div>
+  </div>
+</div>
+
+<!-- ══════════════ ASSISTANT PAGE ══════════════ -->
+<div class="page" id="page-assistant">
+  <div class="sec-header"><h2>AI Civic Assistant</h2><div class="sec-line"></div></div>
+  <div class="notice">
+    <span class="notice-icon">🤖</span>
+    <span>Ask me anything about your complaints, departments, officers, or civic rights — in Tamil or English!</span>
+  </div>
+  <div class="chat-container">
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg msg-ai">
+        <div class="msg-ai-header"><div class="ai-avatar">🤖</div><span class="ai-name">CivicAI</span></div>
+        வணக்கம்! Hello! I'm CivicAI, your civic intelligence assistant. Ask me about:<br>
+        • Your complaint status<br>• Which department handles your issue<br>• Officer contacts<br>• How to file RTI (Right to Information)<br>• Tamil Nadu government schemes
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chat-input" placeholder="Ask anything in Tamil or English..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" onclick="sendChat()">Send ↗</button>
+    </div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:1rem">
+    <button class="btn btn-secondary" style="font-size:0.8rem;padding:8px 14px" onclick="quickChat('Who handles water supply in Rasipuram?')">Water supply contact?</button>
+    <button class="btn btn-secondary" style="font-size:0.8rem;padding:8px 14px" onclick="quickChat('How do I file an RTI?')">How to file RTI?</button>
+    <button class="btn btn-secondary" style="font-size:0.8rem;padding:8px 14px" onclick="quickChat('What is the status of complaint GRV-2025-042?')">Check complaint status</button>
+    <button class="btn btn-secondary" style="font-size:0.8rem;padding:8px 14px" onclick="quickChat('Who is the Executive Engineer for roads in Namakkal?')">Road dept officer?</button>
+    <button class="btn btn-secondary" style="font-size:0.8rem;padding:8px 14px" onclick="quickChat('என் புகாரின் நிலை என்ன?')">என் புகார் நிலை?</button>
+  </div>
+</div>
+
+<!-- ══════════════ DOWNLOAD PAGE ══════════════ -->
+<div class="page" id="page-download">
+  <div class="sec-header"><h2>Download & Reports</h2><div class="sec-line"></div></div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" style="color:var(--accent)">1,247</div><div class="stat-label">Total Complaints</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--green)">891</div><div class="stat-label">Resolved</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">245</div><div class="stat-label">In Progress</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--red)">111</div><div class="stat-label">Pending</div></div>
+  </div>
+  <div class="cards-grid">
+    <div class="card" onclick="downloadReport('all')">
+      <div class="card-icon">📊</div>
+      <h3>All Complaints Report</h3>
+      <p>Download complete list of all 1,247 complaints with status, department, and resolution details as CSV.</p>
+      <div class="btn-row" style="margin-top:1rem"><button class="btn btn-primary" style="font-size:0.8rem;padding:8px 16px">⬇️ Download CSV</button></div>
+    </div>
+    <div class="card" onclick="downloadReport('resolved')">
+      <div class="card-icon">✅</div>
+      <h3>Resolved Complaints</h3>
+      <p>Download all 891 resolved complaints with resolution date, officer, and time taken — PDF or CSV format.</p>
+      <div class="btn-row" style="margin-top:1rem"><button class="btn btn-success" style="font-size:0.8rem;padding:8px 16px">⬇️ Download PDF</button></div>
+    </div>
+    <div class="card" onclick="downloadReport('pending')">
+      <div class="card-icon">⏳</div>
+      <h3>Pending Complaints</h3>
+      <p>Export all 356 pending and in-progress complaints for government review and priority action.</p>
+      <div class="btn-row" style="margin-top:1rem"><button class="btn btn-secondary" style="font-size:0.8rem;padding:8px 16px">⬇️ Download CSV</button></div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h3>Monthly Report</h3>
+      <p>Comprehensive monthly civic performance report with heatmaps, dept-wise breakdown, and resolution metrics.</p>
+      <div class="btn-row" style="margin-top:1rem"><button class="btn btn-primary" style="font-size:0.8rem;padding:8px 16px">⬇️ Download PDF</button></div>
+    </div>
+  </div>
+
+  <div class="sec-header" style="margin-top:2rem"><h2>My Submitted Complaints</h2><div class="sec-line"></div></div>
+  <div id="my-complaints-download"></div>
+
+  <div class="download-zone" id="download-zone" style="display:none">
+    <h3>📄 Letter Ready to Download</h3>
+    <p>Your AI-generated complaint letter is ready. Download it, print it, or email it directly to the department.</p>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-success" id="final-download-btn">⬇️ Download Complaint Letter</button>
+      <button class="btn btn-primary" onclick="printLetter()">🖨️ Print</button>
+      <button class="btn btn-secondary" id="email-btn">📧 Send via Email</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL for complaint detail -->
+<div class="modal-overlay" id="complaint-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- SUCCESS TOAST -->
+<div id="toast" style="position:fixed;bottom:2rem;right:2rem;z-index:999;background:var(--green);color:#fff;padding:12px 20px;border-radius:var(--r);font-size:0.88rem;font-weight:600;box-shadow:0 4px 20px rgba(16,185,129,0.4);transform:translateY(100px);transition:transform 0.3s;opacity:0">✅ Success!</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA — Departments, Officers, Complaints
+// ═══════════════════════════════════════════════════════
+const DEPARTMENTS = {
+  road:{
+    name:"Highway & Road Works Department",
+    fullname:"Public Works Department (PWD) — Highways Division",
+    officer:"Thiru. K. Selvakumar, B.E.",
+    title:"Executive Engineer, PWD Highways",
+    address:"PWD Highways Office, Collector's Compound, Namakkal - 637001, Tamil Nadu",
+    phone:"04286-220021",
+    email:"ee.highways.namakkal@tn.gov.in",
+    portal:"https://highways.tn.gov.in/complaint",
+    escalation:"Superintending Engineer, NH Division, Salem",
+    color:"#ef4444"
+  },
+  water:{
+    name:"Tamil Nadu Water Supply & Drainage Board",
+    fullname:"TWAD Board — Namakkal Division",
+    officer:"Thiru. R. Murugesan, B.E.",
+    title:"Divisional Engineer, TWAD Board",
+    address:"TWAD Board Office, 45-B, Bypass Road, Namakkal - 637001, Tamil Nadu",
+    phone:"04286-220543",
+    email:"de.namakkal@twadboard.gov.in",
+    portal:"https://twadboard.gov.in/complaint",
+    escalation:"Chief Engineer, TWAD Board, Chennai",
+    color:"#0088ff"
+  },
+  electricity:{
+    name:"TANGEDCO — Tamil Nadu Generation and Distribution Corporation",
+    fullname:"TANGEDCO — Rasipuram Electrical Distribution Circle",
+    officer:"Thiru. S. Arumugam, B.E.",
+    title:"Assistant Divisional Engineer (O&M), TANGEDCO",
+    address:"TANGEDCO Office, 12, Salem Road, Rasipuram - 637408, Namakkal District",
+    phone:"04282-260045",
+    email:"ade.rasipuram@tangedco.gov.in",
+    portal:"https://www.tangedco.gov.in/complaint",
+    escalation:"Executive Engineer, TANGEDCO, Namakkal",
+    color:"#f59e0b"
+  },
+  garbage:{
+    name:"Municipality / Town Panchayat — Sanitation Department",
+    fullname:"Rasipuram Municipality — Health & Sanitation Wing",
+    officer:"Thiru. P. Annamalai",
+    title:"Municipal Health Officer, Rasipuram Municipality",
+    address:"Rasipuram Municipality Office, Main Road, Rasipuram - 637408, Namakkal District, Tamil Nadu",
+    phone:"04282-261001",
+    email:"commissioner.rasipuram@tn.gov.in",
+    portal:"https://www.municipalitytamil.com",
+    escalation:"Commissioner, Namakkal Corporation / District Collector",
+    color:"#8b5cf6"
+  },
+  drainage:{
+    name:"Municipality — Underground Drainage Department",
+    fullname:"Rasipuram Municipality — Drainage & Civil Works Division",
+    officer:"Thiru. V. Chandrasekaran",
+    title:"Junior Engineer (Drainage), Rasipuram Municipality",
+    address:"Rasipuram Municipality Office, Main Road, Rasipuram - 637408, Namakkal District, Tamil Nadu",
+    phone:"04282-261002",
+    email:"je.drainage.rasipuram@tn.gov.in",
+    portal:"https://www.municipalitytamil.com",
+    escalation:"District Collector, Namakkal",
+    color:"#06b6d4"
+  },
+  streetlight:{
+    name:"TANGEDCO — Street Light Maintenance Division",
+    fullname:"TANGEDCO Street Lighting — Rasipuram Circle",
+    officer:"Thiru. M. Rajendran",
+    title:"Junior Engineer, TANGEDCO Street Lights",
+    address:"TANGEDCO Office, 12, Salem Road, Rasipuram - 637408, Namakkal District",
+    phone:"04282-260045",
+    email:"je.streetlight.rasipuram@tangedco.gov.in",
+    portal:"https://www.tangedco.gov.in/complaint",
+    escalation:"ADE, TANGEDCO Rasipuram",
+    color:"#f59e0b"
+  },
+  encroachment:{
+    name:"District Revenue Department",
+    fullname:"Office of the District Collector — Revenue Division, Namakkal",
+    officer:"Thiru. M. Vijayakumar, IAS",
+    title:"District Collector, Namakkal",
+    address:"Collectorate, Namakkal - 637001, Tamil Nadu",
+    phone:"04286-220001",
+    email:"collector.namakkal@tn.gov.in",
+    portal:"https://namakkal.nic.in",
+    escalation:"Revenue Divisional Officer, Rasipuram",
+    color:"#f97316"
+  },
+  birth_cert:{
+    name:"Revenue Department — Vital Statistics",
+    fullname:"Rasipuram Municipality — Vital Statistics & Certificates",
+    officer:"Thiru. T. Ganesan",
+    title:"Revenue Inspector, Rasipuram",
+    address:"Rasipuram Municipality Office, Main Road, Rasipuram - 637408, Namakkal",
+    phone:"04282-261001",
+    email:"commissioner.rasipuram@tn.gov.in",
+    portal:"https://edistrict.tn.gov.in",
+    escalation:"Tahsildar, Rasipuram",
+    color:"#10b981"
+  },
+  property_tax:{
+    name:"Municipality — Tax Collection Department",
+    fullname:"Rasipuram Municipality — Property Tax Division",
+    officer:"Thiru. S. Rajkumar",
+    title:"Revenue Officer, Rasipuram Municipality",
+    address:"Rasipuram Municipality Office, Main Road, Rasipuram - 637408, Namakkal",
+    phone:"04282-261003",
+    email:"tax.rasipuram@tn.gov.in",
+    portal:"https://www.municipalitytamil.com",
+    escalation:"Municipal Commissioner, Rasipuram",
+    color:"#10b981"
+  }
+};
+
+const DEMO_COMPLAINTS = [
+  {id:"GRV-2025-042",type:"road",area:"Gandhi Nagar, Rasipuram",desc:"Large pothole near bus stand causing accidents",status:"resolved",date:"2025-01-15",resolved:"2025-01-22",dept:"PWD Highways",officer:"K. Selvakumar",name:"Ramesh Kumar",step:4},
+  {id:"GRV-2025-078",type:"water",area:"Raja Street, Rasipuram",desc:"No water supply for 5 days",status:"progress",date:"2025-02-03",dept:"TWAD Board",officer:"R. Murugesan",name:"Lakshmi Devi",step:3},
+  {id:"GRV-2025-105",type:"electricity",area:"Nehru Colony, Rasipuram",desc:"Frequent power cuts, transformer issue",status:"submitted",date:"2025-02-18",dept:"TANGEDCO",officer:"S. Arumugam",name:"Suresh Babu",step:1},
+  {id:"GRV-2025-119",type:"garbage",area:"Market Street, Rasipuram",desc:"Garbage not collected for 2 weeks",status:"progress",date:"2025-02-25",dept:"Municipality",officer:"P. Annamalai",name:"Meena Kumari",step:2},
+  {id:"GRV-2025-134",type:"drainage",area:"South Car Street",desc:"Drainage overflow near school",status:"resolved",date:"2025-03-01",resolved:"2025-03-08",dept:"Municipality",officer:"V. Chandrasekaran",name:"Arjun Rajan",step:4},
+  {id:"GRV-2025-156",type:"streetlight",area:"Anna Nagar, Rasipuram",desc:"3 streetlights not working for a month",status:"submitted",date:"2025-03-10",dept:"TANGEDCO",officer:"M. Rajendran",name:"Vijay Kumar",step:1},
+  {id:"GRV-2025-201",type:"road",area:"Sankari Road junction",desc:"Road edge collapsed, dangerous for bikes",status:"progress",date:"2025-03-20",dept:"PWD Highways",officer:"K. Selvakumar",name:"Priya Chandran",step:3},
+];
+
+const TL_STEPS = ["Submitted","Assigned","In Progress","Resolved"];
+const STEP_ICONS = ["📤","👤","🔧","✅"];
+
+let complaints = [...DEMO_COMPLAINTS];
+let currentLetter = "";
+let currentDept = null;
+let voiceRecording = false;
+let city3d = null;
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const btns=document.querySelectorAll('nav button');
+  const pages=['home','report','track','city3d','assistant','download'];
+  btns[pages.indexOf(p)]?.classList.add('active');
+  if(p==='track') renderComplaints();
+  if(p==='city3d') setTimeout(()=>initCity3D(),100);
+  if(p==='download') renderDownloadPage();
+}
+
+function switchTab(tabId, groupId, clickedBtn){
+  ['voice-tab','text-tab','image-tab'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.classList.remove('active');
+  });
+  const target=document.getElementById(tabId);
+  if(target)target.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(clickedBtn)clickedBtn.classList.add('active');
+  else{
+    const tabs=document.querySelectorAll('.tab');
+    const map={'voice-tab':0,'text-tab':1,'image-tab':2};
+    if(tabs[map[tabId]])tabs[map[tabId]].classList.add('active');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// DEPT INFO
+// ═══════════════════════════════════════════════════════
+function updateDeptInfo(){
+  const type = document.getElementById('issue-type').value;
+  const box = document.getElementById('dept-info-box');
+  if(!type || !DEPARTMENTS[type]){box.style.display='none';return;}
+  const d = DEPARTMENTS[type];
+  box.style.display='block';
+  box.innerHTML=`<div class="dept-card">
+    <h4>🏛️ ${d.name}</h4>
+    <div class="info-row"><span class="info-label">Officer</span> ${d.officer} — <em>${d.title}</em></div>
+    <div class="info-row"><span class="info-label">Address</span> ${d.address}</div>
+    <div class="info-row"><span class="info-label">Phone</span> ${d.phone}</div>
+    <div class="info-row"><span class="info-label">Email</span> <a href="mailto:${d.email}" style="color:var(--accent)">${d.email}</a></div>
+    <div class="info-row"><span class="info-label">Escalation</span> ${d.escalation}</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// LETTER GENERATION
+// ═══════════════════════════════════════════════════════
+function generateLetter(){
+  const type = document.getElementById('issue-type').value;
+  if(!type){alert('Please select an issue category first!');return;}
+  const d = DEPARTMENTS[type];
+  const name = document.getElementById('citizen-name').value || "Citizen";
+  const addr = document.getElementById('citizen-addr').value || "Rasipuram, Namakkal";
+  const phone = document.getElementById('citizen-phone').value || "N/A";
+  const district = document.getElementById('citizen-district').value || "Rasipuram, Namakkal";
+  const location = document.getElementById('issue-location').value || "the mentioned area";
+  const desc = document.getElementById('issue-desc').value || "Please refer to the complaint details.";
+  const since = document.getElementById('issue-since').value || "recent weeks";
+  const urgency = document.getElementById('urgency').value;
+  const today = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  const complaintNo = "GRV-"+(new Date().getFullYear())+"-"+Math.floor(Math.random()*900+100);
+
+  const urgencyText = urgency==="high" ? "URGENT" : urgency==="medium" ? "Normal Priority" : "Routine";
+  const urgencyPhrase = urgency==="high" ? "This is an URGENT matter requiring immediate attention." : "I request prompt action on this matter.";
+
+  currentDept = d;
+  currentLetter = `Complaint No: ${complaintNo}
+Date: ${today}
+Priority: ${urgencyText}
+
+FROM:
+${name}
+${addr}
+Mobile: ${phone}
+
+TO:
+${d.officer}
+${d.title}
+${d.fullname}
+${d.address}
+Email: ${d.email}
+Phone: ${d.phone}
+
+SUBJECT: Formal Complaint Regarding ${getIssueTitle(type)} at ${location}, ${district}
+
+Sir / Madam,
+
+With due respect, I, ${name}, a resident of ${addr}, hereby bring to your kind attention the following civic issue that has been affecting the residents of ${location}, ${district}, Tamil Nadu.
+
+DESCRIPTION OF THE PROBLEM:
+${desc}
+
+The above-mentioned problem has persisted since ${since} and continues to cause significant hardship to the local residents, including health hazards, safety risks, and economic impact. Despite the severity of the issue, no action has been taken so far.
+
+${urgencyPhrase}
+
+REQUESTED ACTION:
+I kindly request your office to:
+1. Immediately inspect the site at ${location}
+2. Take necessary corrective action within the prescribed time frame
+3. Provide a written acknowledgement of this complaint
+4. Update the complainant regarding progress and resolution
+
+If this matter is not resolved within 30 days of receipt of this letter, I reserve the right to escalate this complaint to the ${d.escalation} and file a Right to Information (RTI) application under the RTI Act, 2005.
+
+I am available for any further information or site visit at the above address or mobile number.
+
+Thanking you,
+
+Yours faithfully,
+
+${name}
+${addr}
+Mobile: ${phone}
+Date: ${today}
+
+Enclosures:
+1. Photographs of the affected area (if attached)
+2. Copy of previous complaints (if any)
+3. Supporting documents
+
+[Complaint Reference: ${complaintNo}]`;
+
+  document.getElementById('dept-details-card').innerHTML = `
+    <div class="dept-card" style="margin-bottom:1.5rem">
+      <h4>🏛️ Complaint Routed To: ${d.name}</h4>
+      <div class="info-row"><span class="info-label">Officer</span> <strong>${d.officer}</strong> — ${d.title}</div>
+      <div class="info-row"><span class="info-label">Address</span> ${d.address}</div>
+      <div class="info-row"><span class="info-label">Email</span> <a href="mailto:${d.email}" style="color:var(--accent)">${d.email}</a></div>
+      <div class="info-row"><span class="info-label">Phone</span> ${d.phone}</div>
+      <div class="info-row"><span class="info-label">Escalation</span> ${d.escalation}</div>
+    </div>
+  `;
+  document.getElementById('generated-letter').innerText = currentLetter;
+  document.getElementById('letter-preview-area').style.display='block';
+  document.getElementById('letter-preview-area').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function getIssueTitle(type){
+  const map={road:"Road / Pothole Issue",water:"Water Supply Problem",electricity:"Electricity / Power Supply Issue",garbage:"Garbage & Sanitation Issue",drainage:"Drainage Overflow",streetlight:"Street Light Failure",encroachment:"Land Encroachment",birth_cert:"Birth/Death Certificate Issue",property_tax:"Property Tax Issue"};
+  return map[type]||"Civic Issue";
+}
+
+function submitComplaint(){
+  const type = document.getElementById('issue-type').value;
+  if(!type){alert("Please generate a letter first!");return;}
+  const name = document.getElementById('citizen-name').value||"Citizen";
+  const desc = document.getElementById('issue-desc').value||"Issue reported";
+  const area = document.getElementById('issue-location').value||"Rasipuram";
+  const d = DEPARTMENTS[type];
+  const newC={
+    id:"GRV-"+(new Date().getFullYear())+"-"+Math.floor(Math.random()*900+100),
+    type,area,desc,status:"submitted",
+    date:new Date().toISOString().split('T')[0],
+    dept:d.name,officer:d.officer,name,step:1
+  };
+  complaints.unshift(newC);
+  document.getElementById('letter-preview-area').style.display='none';
+  showToast("✅ Complaint "+newC.id+" submitted successfully! Routed to "+d.officer);
+  document.getElementById('download-zone').style.display='block';
+  document.getElementById('final-download-btn').onclick=()=>downloadLetter(newC.id);
+  showPage('track');
+}
+
+function downloadLetter(){
+  const blob=new Blob([currentLetter],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download='Complaint_Letter_GrievanceAI.txt';a.click();
+  URL.revokeObjectURL(url);
+  showToast("📄 Letter downloaded successfully!");
+}
+
+function copyLetter(){
+  navigator.clipboard.writeText(currentLetter).then(()=>showToast("📋 Letter copied to clipboard!"));
+}
+
+function printLetter(){
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>Complaint Letter</title><style>body{font-family:'Times New Roman',serif;font-size:11pt;line-height:1.8;padding:2cm;color:#000}pre{white-space:pre-wrap;font-family:inherit}</style></head><body><pre>${currentLetter}</pre></body></html>`);
+  w.document.close();w.print();
+}
+
+function resetForm(){
+  ['citizen-name','citizen-phone','citizen-addr','issue-desc','issue-location'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  document.getElementById('issue-type').value='';
+  document.getElementById('dept-info-box').style.display='none';
+  document.getElementById('letter-preview-area').style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════
+// VOICE INPUT
+// ═══════════════════════════════════════════════════════
+function toggleVoice(){
+  voiceRecording=!voiceRecording;
+  const btn=document.getElementById('voice-btn');
+  const icon=document.getElementById('voice-icon');
+  const status=document.getElementById('voice-status');
+  const wf=document.getElementById('waveform');
+  if(voiceRecording){
+    btn.classList.add('recording');icon.textContent='⏹️';
+    status.textContent='🔴 Recording... Speak your issue in Tamil or English';
+    wf.style.display='flex';
+  } else {
+    btn.classList.remove('recording');icon.textContent='🎙️';
+    status.textContent='Processing your voice...';
+    wf.style.display='none';
+    setTimeout(()=>{
+      document.getElementById('voice-transcript').textContent='Detected: "Road near my house has a big pothole. Water is collecting there. Very dangerous for vehicles and children going to school."';
+      status.textContent='✅ Voice recorded! Click below to generate complaint letter.';
+      document.getElementById('issue-desc').value='Road near my house has a big pothole. Water is collecting there. Very dangerous for vehicles and children going to school.';
+      document.getElementById('issue-type').value='road';
+      showPage('report');switchTab('text-tab','input-tabs');
+    },1500);
+  }
+}
+
+function setDemoVoice(type){
+  const demos={
+    road:"The road near Gandhi Nagar Cross in Rasipuram has very large potholes for the last 3 months. Vehicles are getting damaged. Please fix it urgently.",
+    water:"Water supply is not coming in Raja Street for 5 days. We are struggling to get water for drinking and cooking. Please send a tanker and fix the pipe.",
+    electric:"Power cuts are happening every day in Nehru Colony. The transformer is making noise and there are sparks. It is very dangerous. Please come and check."
+  };
+  document.getElementById('voice-transcript').textContent = 'Demo Voice: "'+demos[type]+'"';
+  document.getElementById('voice-status').textContent = '✅ Demo voice loaded! Switch to Text Input to generate letter.';
+  document.getElementById('issue-desc').value = demos[type];
+  document.getElementById('issue-type').value = type;
+  setTimeout(()=>{showPage('report');switchTab('text-tab','input-tabs');updateDeptInfo();},800);
+}
+
+// ═══════════════════════════════════════════════════════
+// IMAGE ANALYSIS DEMO
+// ═══════════════════════════════════════════════════════
+function analyzeImage(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const result=document.getElementById('img-result');
+    result.innerHTML=`
+      <img src="${e.target.result}" style="max-width:100%;max-height:200px;border-radius:var(--r);margin-bottom:1rem">
+      <div class="notice"><span class="notice-icon">🤖</span><span>AI Analyzing image...</span></div>`;
+    setTimeout(()=>{
+      result.innerHTML+=`<div class="dept-card"><h4>🔍 AI Detection Results</h4>
+        <div class="info-row"><span class="info-label">Detected</span> Road damage / Pothole (87% confidence)</div>
+        <div class="info-row"><span class="info-label">Severity</span> High — Immediate action needed</div>
+        <div class="info-row"><span class="info-label">Category</span> Road / PWD Issue</div>
+        <div style="margin-top:1rem"><button class="btn btn-primary" onclick="document.getElementById('issue-type').value='road';updateDeptInfo();switchTab('text-tab','input-tabs');showPage('report')">📝 Auto-fill Complaint Form →</button></div>
+      </div>`;
+    },1500);
+  };
+  reader.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════════════════
+// COMPLAINTS TRACKING
+// ═══════════════════════════════════════════════════════
+function renderComplaints(list){
+  const items = list || complaints;
+  const container = document.getElementById('complaints-list');
+  if(!items.length){container.innerHTML='<p style="color:var(--text3);text-align:center;padding:2rem">No complaints found.</p>';return;}
+  container.innerHTML = items.map(c=>`
+    <div class="tracking-card" onclick="showComplaintDetail('${c.id}')">
+      <div class="tracking-header">
+        <div>
+          <div class="tracking-id">${c.id}</div>
+          <div class="tracking-title">${getIssueTitle(c.type)} — ${c.area}</div>
+          <div class="tracking-meta">Filed by ${c.name} · ${c.date} · ${c.dept}</div>
+        </div>
+        <div class="status-badge status-${c.status==='resolved'?'resolved':c.status==='progress'?'progress':'submitted'}">
+          <div class="status-dot"></div>
+          ${c.status==='resolved'?'Resolved':c.status==='progress'?'In Progress':'Submitted'}
+        </div>
+      </div>
+      <p style="font-size:0.83rem;color:var(--text3);margin-bottom:1rem">${c.desc.substring(0,120)}...</p>
+      <div class="progress-timeline">
+        ${TL_STEPS.map((step,i)=>`
+          <div class="tl-step">
+            <div class="tl-dot ${i<c.step?'done':i===c.step-1?'active':''}">${i<c.step?'✓':STEP_ICONS[i]}</div>
+            <div class="tl-label">${step}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterComplaints(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  const s=document.getElementById('filter-status').value;
+  let filtered=complaints.filter(c=>{
+    const matchQ=!q||(c.id+c.type+c.area+c.desc+c.name).toLowerCase().includes(q);
+    const matchS=!s||c.status===s||(s==='progress'&&c.status==='progress');
+    return matchQ&&matchS;
+  });
+  renderComplaints(filtered);
+}
+
+function showComplaintDetail(id){
+  const c=complaints.find(x=>x.id===id);if(!c)return;
+  const d=DEPARTMENTS[c.type];
+  document.getElementById('modal-content').innerHTML=`
+    <div style="margin-bottom:1.5rem">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:0.5rem">
+        <span class="tracking-id">${c.id}</span>
+        <span class="status-badge status-${c.status==='resolved'?'resolved':c.status==='progress'?'progress':'submitted'}">
+          <span class="status-dot"></span>${c.status==='resolved'?'Resolved':c.status==='progress'?'In Progress':'Submitted'}
+        </span>
+      </div>
+      <h2 style="font-family:var(--font2);font-size:1.3rem;font-weight:700;margin-bottom:0.25rem">${getIssueTitle(c.type)}</h2>
+      <p style="color:var(--text3);font-size:0.85rem">${c.area} · Filed: ${c.date} ${c.resolved?'· Resolved: '+c.resolved:''}</p>
+    </div>
+    <div class="progress-timeline" style="margin:1.5rem 0">
+      ${TL_STEPS.map((step,i)=>`<div class="tl-step"><div class="tl-dot ${i<c.step?'done':i===c.step-1?'active':''}">${i<c.step?'✓':STEP_ICONS[i]}</div><div class="tl-label">${step}</div></div>`).join('')}
+    </div>
+    <div class="divider"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1rem 0">
+      <div><div class="text-muted" style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">Complainant</div><div style="font-size:0.9rem">${c.name}</div></div>
+      <div><div class="text-muted" style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">Department</div><div style="font-size:0.9rem">${c.dept}</div></div>
+      <div><div class="text-muted" style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">Assigned Officer</div><div style="font-size:0.9rem">${c.officer}</div></div>
+      <div><div class="text-muted" style="font-size:0.72rem;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px">Area</div><div style="font-size:0.9rem">${c.area}</div></div>
+    </div>
+    ${d?`<div class="dept-card">
+      <h4>🏛️ Department Contact</h4>
+      <div class="info-row"><span class="info-label">Officer</span>${d.officer} — ${d.title}</div>
+      <div class="info-row"><span class="info-label">Email</span><a href="mailto:${d.email}" style="color:var(--accent)">${d.email}</a></div>
+      <div class="info-row"><span class="info-label">Phone</span>${d.phone}</div>
+    </div>`:''}
+    <div class="notice"><span class="notice-icon">📝</span><span>${c.desc}</span></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="downloadSingleComplaint('${c.id}')">⬇️ Download Details</button>
+      ${c.status!=='resolved'?`<button class="btn btn-primary" onclick="escalateComplaint('${c.id}')">📤 Escalate Complaint</button>`:''}
+    </div>`;
+  document.getElementById('complaint-modal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('complaint-modal').classList.remove('open')}
+
+function downloadSingleComplaint(id){
+  const c=complaints.find(x=>x.id===id);if(!c)return;
+  const d=DEPARTMENTS[c.type];
+  const text=`COMPLAINT DETAILS — ${c.id}\n${'='.repeat(40)}\nFiled by: ${c.name}\nDate: ${c.date}\nType: ${getIssueTitle(c.type)}\nArea: ${c.area}\nStatus: ${c.status}\nDepartment: ${c.dept}\nOfficer: ${c.officer}\n${d?'Email: '+d.email+'\nPhone: '+d.phone:''}\n\nDescription:\n${c.desc}`;
+  const blob=new Blob([text],{type:'text/plain'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`Complaint_${c.id}.txt`;a.click();
+  URL.revokeObjectURL(url);showToast("📄 Complaint details downloaded!");
+}
+
+function escalateComplaint(id){
+  const c=complaints.find(x=>x.id===id);
+  showToast("📤 Escalation filed for "+id+" to higher authority!");
+  closeModal();
+}
+
+// ═══════════════════════════════════════════════════════
+// DOWNLOAD PAGE
+// ═══════════════════════════════════════════════════════
+function renderDownloadPage(){
+  const c=document.getElementById('my-complaints-download');
+  c.innerHTML=complaints.slice(0,5).map(comp=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:8px">
+      <div>
+        <span class="tracking-id" style="display:inline-block;margin-bottom:4px">${comp.id}</span>
+        <div style="font-size:0.85rem;font-weight:500">${getIssueTitle(comp.type)} — ${comp.area}</div>
+        <div style="font-size:0.75rem;color:var(--text3)">${comp.date} · ${comp.dept}</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="status-badge status-${comp.status==='resolved'?'resolved':comp.status==='progress'?'progress':'submitted'}" style="margin-right:8px"><span class="status-dot"></span>${comp.status==='resolved'?'Resolved':comp.status==='progress'?'In Progress':'Submitted'}</span>
+        <button class="btn btn-secondary" style="font-size:0.78rem;padding:6px 12px" onclick="downloadSingleComplaint('${comp.id}')">⬇️ Download</button>
+      </div>
+    </div>`).join('');
+}
+
+function downloadReport(type){
+  const data=type==='all'?complaints:type==='resolved'?complaints.filter(c=>c.status==='resolved'):complaints.filter(c=>c.status!=='resolved');
+  let csv='Complaint ID,Type,Area,Status,Date,Department,Officer,Complainant,Description\n';
+  data.forEach(c=>{csv+=`${c.id},${getIssueTitle(c.type)},${c.area},${c.status},${c.date},${c.dept},${c.officer},${c.name},"${c.desc}"\n`;});
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`GrievanceAI_${type}_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  URL.revokeObjectURL(url);showToast(`📊 ${type==='all'?'All':'Filtered'} complaints exported!`);
+}
+
+// ═══════════════════════════════════════════════════════
+// AI CHAT
+// ═══════════════════════════════════════════════════════
+const AI_RESPONSES = {
+  water:{q:['water','tanni','supply','pipe','borewell'],a:"Water supply issues in Rasipuram are handled by **TWAD Board**.\n\n🧑‍💼 Officer: Thiru. R. Murugesan, Divisional Engineer\n📞 Phone: 04286-220543\n📧 Email: de.namakkal@twadboard.gov.in\n📍 Address: TWAD Board Office, 45-B, Bypass Road, Namakkal - 637001\n\nYou can file a complaint directly here or call their 24hr helpline: 1800-XXX-XXXX"},
+  road:{q:['road','pothole','highway','street','path'],a:"Road complaints go to **PWD Highways Division, Namakkal**.\n\n🧑‍💼 Officer: Thiru. K. Selvakumar, Executive Engineer\n📞 Phone: 04286-220021\n📧 Email: ee.highways.namakkal@tn.gov.in\n📍 PWD Office, Collector's Compound, Namakkal - 637001\n\nFor National Highways, contact NHAI separately."},
+  electricity:{q:['power','current','light','electricity','tangedco','voltage'],a:"Electricity complaints go to **TANGEDCO — Rasipuram Circle**.\n\n🧑‍💼 Officer: Thiru. S. Arumugam, ADE (O&M)\n📞 Phone: 04282-260045\n📧 Email: ade.rasipuram@tangedco.gov.in\n📍 TANGEDCO Office, 12, Salem Road, Rasipuram - 637408\n\nFor emergency outages, call 94987-94987 (24hr helpline)"},
+  rti:{q:['rti','right to information','information act'],a:"**RTI (Right to Information) Act, 2005** allows every Indian citizen to request government information.\n\n📋 Steps to file RTI:\n1. Write a letter to the Public Information Officer (PIO) of the department\n2. Mention specific information you need\n3. Pay ₹10 application fee (postal order or online)\n4. Department MUST respond within 30 days\n\n🌐 Online RTI: https://rtionline.gov.in\n📞 RTI Helpline: 011-24624302\n\nIf no response in 30 days, file First Appeal to the First Appellate Authority."},
+  status:{q:['status','complaint','grv','track'],a:"To check your complaint status, go to the **Track Complaints** section.\n\n🔍 You can search by:\n• Complaint ID (e.g., GRV-2025-042)\n• Your name\n• Issue type or area\n\nComplaints have 4 stages: Submitted → Assigned → In Progress → Resolved\n\nIf no action in 30 days, you can escalate or file RTI."},
+  tamil:{q:['என்','புகார்','நிலை','எப்போது'],a:"வணக்கம்! உங்கள் புகாரின் நிலை அறிய 'Track Complaints' பகுதிக்கு செல்லவும்.\n\n• புகார் எண் கொண்டு தேடலாம்\n• PWD, TWAD, TANGEDCO என்று துறை வாரியாகவும் தேடலாம்\n\nமேலும் உதவி தேவையா? தமிழில் கேட்கலாம்! 😊"},
+  default:"I'm here to help with all civic issues in Tamil Nadu! You can ask me:\n• Which department handles your problem\n• Officer contacts and emails\n• How to file RTI\n• Status of complaints\n• Tamil Nadu government schemes\n\nAsk me anything in Tamil or English! 🙏"
+};
+
+function sendChat(){
+  const input=document.getElementById('chat-input');
+  const msg=input.value.trim();if(!msg)return;
+  addChatMsg(msg,'user');
+  input.value='';
+  setTimeout(()=>{
+    const reply=getAIReply(msg.toLowerCase());
+    addChatMsg(reply,'ai');
+  },800);
+}
+
+function quickChat(msg){
+  document.getElementById('chat-input').value=msg;sendChat();
+}
+
+function addChatMsg(text,type){
+  const msgs=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className='msg msg-'+type;
+  if(type==='ai'){div.innerHTML=`<div class="msg-ai-header"><div class="ai-avatar">🤖</div><span class="ai-name">CivicAI</span></div>${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}`;}
+  else{div.textContent=text;}
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function getAIReply(msg){
+  for(const k in AI_RESPONSES){
+    if(k==='default')continue;
+    const r=AI_RESPONSES[k];
+    if(r.q&&r.q.some(kw=>msg.includes(kw)))return r.a;
+  }
+  return AI_RESPONSES.default;
+}
+
+// ═══════════════════════════════════════════════════════
+// 3D CITY — Three.js
+// ═══════════════════════════════════════════════════════
+function initCity3D(){
+  const canvas=document.getElementById('city-canvas');
+  if(canvas._initialized)return;
+  canvas._initialized=true;
+  const W=canvas.parentElement.clientWidth;
+  const H=500;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(W,H);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.shadowMap.enabled=true;
+  const scene=new THREE.Scene();
+  scene.background=new THREE.Color(0x040a14);
+  scene.fog=new THREE.Fog(0x040a14,50,200);
+  const camera=new THREE.PerspectiveCamera(60,W/H,0.1,1000);
+  camera.position.set(0,40,60);
+  camera.lookAt(0,0,0);
+
+  // Lighting
+  const ambient=new THREE.AmbientLight(0x112244,0.8);
+  scene.add(ambient);
+  const dirLight=new THREE.DirectionalLight(0x4488ff,1.5);
+  dirLight.position.set(30,50,20);dirLight.castShadow=true;
+  scene.add(dirLight);
+  const ptLight=new THREE.PointLight(0x00d4ff,2,80);
+  ptLight.position.set(0,20,0);scene.add(ptLight);
+
+  // Ground grid
+  const gridHelper=new THREE.GridHelper(200,40,0x1a3a5c,0x0d1f38);
+  scene.add(gridHelper);
+
+  // Ground plane
+  const gGeo=new THREE.PlaneGeometry(200,200);
+  const gMat=new THREE.MeshLambertMaterial({color:0x050d1a});
+  const ground=new THREE.Mesh(gGeo,gMat);
+  ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
+  scene.add(ground);
+
+  // Buildings
+  const buildingColors=[0x0d2540,0x0f2d4d,0x0a1f38,0x112544];
+  for(let i=0;i<80;i++){
+    const w=2+Math.random()*4;
+    const h=3+Math.random()*20;
+    const d=2+Math.random()*4;
+    const geo=new THREE.BoxGeometry(w,h,d);
+    const mat=new THREE.MeshLambertMaterial({color:buildingColors[Math.floor(Math.random()*buildingColors.length)]});
+    const mesh=new THREE.Mesh(geo,mat);
+    const x=(Math.random()-0.5)*160;
+    const z=(Math.random()-0.5)*160;
+    mesh.position.set(x,h/2,z);
+    mesh.castShadow=true;scene.add(mesh);
+    // Window lights
+    if(Math.random()>0.4){
+      const wLight=new THREE.PointLight(Math.random()>0.5?0x4499ff:0xffcc44,0.3,8);
+      wLight.position.set(x,h*0.6,z);scene.add(wLight);
+    }
+  }
+
+  // Roads
+  const roadMat=new THREE.MeshLambertMaterial({color:0x0a1420});
+  const roadGeo=new THREE.PlaneGeometry(6,200);
+  const road1=new THREE.Mesh(roadGeo,roadMat);road1.rotation.x=-Math.PI/2;road1.position.y=0.01;scene.add(road1);
+  const road2=new THREE.Mesh(new THREE.PlaneGeometry(200,6),roadMat);road2.rotation.x=-Math.PI/2;road2.position.y=0.01;scene.add(road2);
+
+  // Complaint markers
+  const MARKER_TYPES=[
+    {type:'road',color:0xef4444,count:12},{type:'water',color:0x0088ff,count:8},
+    {type:'electricity',color:0xf59e0b,count:6},{type:'garbage',color:0x8b5cf6,count:5},
+    {type:'resolved',color:0x10b981,count:10}
+  ];
+  const markers=[];
+  MARKER_TYPES.forEach(mt=>{
+    for(let i=0;i<mt.count;i++){
+      const geo=new THREE.CylinderGeometry(0,0.8,2,6);
+      const mat=new THREE.MeshLambertMaterial({color:mt.color,emissive:mt.color,emissiveIntensity:0.5});
+      const mesh=new THREE.Mesh(geo,mat);
+      mesh.position.set((Math.random()-0.5)*100,1,(Math.random()-0.5)*100);
+      mesh.userData={type:mt.type,originalColor:mt.color};
+      scene.add(mesh);markers.push(mesh);
+      // Glow ring
+      const rGeo=new THREE.TorusGeometry(1.2,0.1,8,16);
+      const rMat=new THREE.MeshBasicMaterial({color:mt.color,transparent:true,opacity:0.4});
+      const ring=new THREE.Mesh(rGeo,rMat);
+      ring.rotation.x=Math.PI/2;
+      ring.position.copy(mesh.position);ring.position.y=0.1;
+      scene.add(ring);
+    }
+  });
+
+  // Mouse interaction
+  let isMouseDown=false,lastX=0,lastY=0,autoRotate=true;
+  canvas.addEventListener('mousedown',e=>{isMouseDown=true;lastX=e.clientX;lastY=e.clientY;autoRotate=false});
+  window.addEventListener('mouseup',()=>{isMouseDown=false});
+  canvas.addEventListener('mousemove',e=>{
+    if(!isMouseDown)return;
+    const dx=e.clientX-lastX;const dy=e.clientY-lastY;
+    scene.rotation.y+=dx*0.005;camera.position.y=Math.max(10,Math.min(80,camera.position.y+dy*0.1));
+    camera.lookAt(0,0,0);lastX=e.clientX;lastY=e.clientY;
+  });
+  canvas.addEventListener('wheel',e=>{
+    camera.position.z=Math.max(20,Math.min(120,camera.position.z+e.deltaY*0.05));
+  },{passive:true});
+
+  city3d={
+    resetView:()=>{camera.position.set(0,40,60);camera.lookAt(0,0,0);scene.rotation.y=0;},
+    toggleRotate:()=>{autoRotate=!autoRotate;},
+    filterType:(type)=>{markers.forEach(m=>{m.visible=(type==='all'||m.userData.type===type);})}
+  };
+
+  let frame=0;
+  function animate(){
+    requestAnimationFrame(animate);frame++;
+    if(autoRotate)scene.rotation.y+=0.003;
+    markers.forEach((m,i)=>{
+      m.position.y=1+Math.sin(frame*0.03+i)*0.3;
+      m.rotation.y+=0.02;
+    });
+    ptLight.intensity=1.5+Math.sin(frame*0.05)*0.5;
+    renderer.render(scene,camera);
+  }
+  animate();
+}
+
+// ═══════════════════════════════════════════════════════
+// BACKGROUND — Three.js Particles
+// ═══════════════════════════════════════════════════════
+function initBackground(){
+  const canvas=document.getElementById('bg-canvas');
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+  camera.position.z=50;
+
+  // Star field
+  const starsGeo=new THREE.BufferGeometry();
+  const count=2000;
+  const positions=new Float32Array(count*3);
+  for(let i=0;i<count*3;i++)positions[i]=(Math.random()-0.5)*300;
+  starsGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+  const starsMat=new THREE.PointsMaterial({color:0x1a4a7a,size:0.3,transparent:true,opacity:0.8});
+  scene.add(new THREE.Points(starsGeo,starsMat));
+
+  // Floating data nodes
+  const nodeGeo=new THREE.SphereGeometry(0.3,8,8);
+  const nodeMat=new THREE.MeshBasicMaterial({color:0x0044aa,transparent:true,opacity:0.4});
+  const nodeGroup=new THREE.Group();
+  for(let i=0;i<30;i++){
+    const node=new THREE.Mesh(nodeGeo,nodeMat.clone());
+    node.position.set((Math.random()-0.5)*150,(Math.random()-0.5)*100,(Math.random()-0.5)*50-20);
+    nodeGroup.add(node);
+  }
+  scene.add(nodeGroup);
+
+  let f=0;
+  function animate(){requestAnimationFrame(animate);f++;
+    nodeGroup.rotation.y=f*0.001;
+    nodeGroup.children.forEach((n,i)=>{n.material.opacity=0.2+Math.sin(f*0.02+i)*0.2;});
+    renderer.render(scene,camera);
+  }
+  animate();
+  window.addEventListener('resize',()=>{
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.transform='translateY(0)';t.style.opacity='1';
+  setTimeout(()=>{t.style.transform='translateY(100px)';t.style.opacity='0';},3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════════════
+function initParticles(){
+  const container=document.getElementById('particles');
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.animationDuration=(8+Math.random()*12)+'s';
+    p.style.animationDelay=(Math.random()*8)+'s';
+    p.style.setProperty('--dx',(Math.random()-0.5)*100+'px');
+    container.appendChild(p);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  initBackground();
+  initParticles();
+  renderComplaints();
+  setTimeout(()=>{
+    const loading=document.getElementById('loading');
+    loading.classList.add('hidden');
+    setTimeout(()=>loading.remove(),600);
+  },2200);
+});
+
+// Animate header stats
+setTimeout(()=>{
+  const animNum=(el,target)=>{
+    let cur=0;const inc=Math.ceil(target/60);
+    const t=setInterval(()=>{cur=Math.min(cur+inc,target);el.textContent=cur.toLocaleString();if(cur>=target)clearInterval(t);},30);
+  };
+  animNum(document.getElementById('h-total'),1247);
+  animNum(document.getElementById('h-resolved'),891);
+  animNum(document.getElementById('h-pending'),356);
+},2500);
+</script>
+</body>
+</html>
